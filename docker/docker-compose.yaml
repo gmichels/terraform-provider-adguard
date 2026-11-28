@@ -1,6 +1,6 @@
 services:
   adguardhome:
-    image: adguard/adguardhome:v0.107.73
+    image: adguard/adguardhome:v1.0.0
     container_name: adguardhome
     restart: unless-stopped
     volumes:

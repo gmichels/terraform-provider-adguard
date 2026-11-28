@@ -1,9 +1,16 @@
 http:
+  doh:
+    routes:
+      - GET /dns-query
+      - POST /dns-query
+      - GET /dns-query/{ClientID}
+      - POST /dns-query/{ClientID}
+    insecure_enabled: false
   pprof:
     port: 6060
     enabled: false
   address: 0.0.0.0:8080
-  session_ttl: 720h
+  session_ttl: 30d
 users:
   - name: admin
     password: $2a$10$iQpJ7YlAHX7JBHOxHLAAieVRDKcBTfLoTAPmbUrCyetbLoy1YW1xy
@@ -13,69 +20,69 @@ http_proxy: ""
 language: ""
 theme: auto
 dns:
+  edns_client_subnet:
+    custom_ip: ""
+    enabled: false
+    use_custom: false
+  pending_requests:
+    enabled: true
+  ipset_file: ""
+  upstream_dns_file: ""
+  upstream_mode: load_balance
   bind_hosts:
     - 0.0.0.0
-  port: 53
-  anonymize_client_ip: false
-  ratelimit: 20
-  ratelimit_subnet_len_ipv4: 24
-  ratelimit_subnet_len_ipv6: 56
   ratelimit_whitelist: []
-  refuse_any: true
-  upstream_dns:
-    - https://dns10.quad9.net/dns-query
-  upstream_dns_file: ""
+  dns64_prefixes: []
+  private_networks: []
+  trusted_proxies:
+    - 127.0.0.0/8
+    - ::1/128
+  allowed_clients: []
+  blocked_hosts:
+    - version.bind
+    - id.server
+    - hostname.bind
+  bogus_nxdomain: []
   bootstrap_dns:
     - 9.9.9.10
     - 149.112.112.10
     - 2620:fe::10
     - 2620:fe::fe:10
-  fallback_dns:
-    - 9.9.9.10
-  upstream_mode: load_balance
-  fastest_timeout: 1s
-  allowed_clients: []
   disallowed_clients:
     - test-client-access-blocked
     - 10.0.0.0/8
-  blocked_hosts:
-    - version.bind
-    - id.server
-    - hostname.bind
-  trusted_proxies:
-    - 127.0.0.0/8
-    - ::1/128
-  cache_enabled: true
-  cache_size: 4194304
-  cache_ttl_min: 0
-  cache_ttl_max: 0
-  cache_optimistic: false
+  fallback_dns:
+    - 9.9.9.10
+  ipset: []
+  local_ptr_upstreams: []
+  upstream_dns:
+    - https://dns10.quad9.net/dns-query
   cache_optimistic_answer_ttl: 30s
   cache_optimistic_max_age: 12h
-  bogus_nxdomain: []
-  aaaa_disabled: false
-  enable_dnssec: false
-  edns_client_subnet:
-    custom_ip: ""
-    enabled: false
-    use_custom: false
-  max_goroutines: 300
-  handle_ddr: true
-  ipset: []
-  ipset_file: ""
-  bootstrap_prefer_ipv6: false
+  fastest_timeout: 1s
   upstream_timeout: 10s
-  private_networks: []
-  use_private_ptr_resolvers: true
-  local_ptr_upstreams: []
-  use_dns64: false
-  dns64_prefixes: []
-  serve_http3: false
-  use_http3_upstreams: false
-  serve_plain_dns: true
+  max_goroutines: 300
+  ratelimit_subnet_len_ipv4: 24
+  ratelimit_subnet_len_ipv6: 56
+  cache_ttl_max: 0
+  cache_ttl_min: 0
+  cache_size: 4194304
+  ratelimit: 20
+  port: 53
+  aaaa_disabled: false
+  anonymize_client_ip: false
+  bootstrap_prefer_ipv6: false
+  cache_enabled: true
+  cache_optimistic: false
+  enable_dnssec: false
+  handle_ddr: true
   hostsfile_enabled: true
-  pending_requests:
-    enabled: true
+  refuse_any: true
+  serve_http3: false
+  serve_plain_dns: true
+  use_dns64: false
+  use_http3_upstreams: false
+  use_private_ptr_resolvers: true
 tls:
   enabled: true
   server_name: TestAdGuardHome
@@ -85,7 +92,6 @@ tls:
   port_dns_over_quic: 853
   port_dnscrypt: 0
   dnscrypt_config_file: ""
-  allow_unencrypted_doh: false
   certificate_chain: ""
   private_key: ""
   certificate_path: /opt/adguardhome/ssl/server.crt
@@ -100,8 +106,8 @@ querylog:
   interval: 4h
   size_memory: 1000
   enabled: true
-  ignored_enabled: true
   file_enabled: true
+  ignored_enabled: true
 statistics:
   dir_path: ""
   ignored:
@@ -134,17 +140,22 @@ user_rules:
   - 127.0.0.1 localhost.org
   - '! bang comment'
 dhcp:
-  enabled: false
-  interface_name: ""
-  local_domain_name: lan
   dhcpv4:
     gateway_ip: ""
-    subnet_mask: ""
     range_start: ""
     range_end: ""
-    lease_duration: 86400
-    icmp_timeout_msec: 1000
+    subnet_mask: ""
     options: []
+    icmp_timeout_msec: 1000
+    lease_duration: 86400
+  dhcpv6:
+    range_start: ""
+    lease_duration: 86400
+    ra_slaac_only: false
+    ra_allow_slaac: false
+  interface_name: ""
+  local_domain_name: lan
+  enabled: false
 filtering:
   blocking_ipv4: ""
   blocking_ipv6: ""
@@ -178,6 +189,7 @@ filtering:
   safe_fs_patterns:
     - /opt/adguardhome/work/data/userfilters/*
     - /opt/adguardhome/work/data/userfilters/list_filter_1.txt
+  max_http_size: 256MB
   safebrowsing_cache_size: 1048576
   safesearch_cache_size: 1048576
   parental_cache_size: 1048576
@@ -225,6 +237,7 @@ clients:
       tags:
         - device_other
       upstreams: []
+      uid: 01a22452-fed7-7138-8753-afc50bb8ef01
       upstreams_cache_size: 10000
       upstreams_cache_enabled: false
       use_global_settings: false
@@ -235,16 +248,16 @@ clients:
       ignore_querylog: false
       ignore_statistics: true
 log:
-  enabled: true
   file: ""
+  max_age: 3
   max_backups: 0
   max_size: 100
-  max_age: 3
   compress: false
+  enabled: true
   local_time: false
   verbose: false
 os:
   group: ""
   user: ""
   rlimit_nofile: 0
-schema_version: 33
+schema_version: 35
