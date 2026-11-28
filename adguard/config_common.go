@@ -810,11 +810,7 @@ func (o *configCommonModel) Read(ctx context.Context, adg adguard.ADG, currState
 	stateDnsConfig.CacheTtlMin = types.Int64Value(int64(dnsConfig.CacheTtlMin))
 	stateDnsConfig.CacheTtlMax = types.Int64Value(int64(dnsConfig.CacheTtlMax))
 	stateDnsConfig.CacheOptimistic = types.BoolValue(dnsConfig.CacheOptimistic)
-	if dnsConfig.UpstreamMode != "" {
-		stateDnsConfig.UpstreamMode = types.StringValue(dnsConfig.UpstreamMode)
-	} else {
-		stateDnsConfig.UpstreamMode = types.StringValue("load_balance")
-	}
+	stateDnsConfig.UpstreamMode = types.StringValue(dnsConfig.UpstreamMode)
 	stateDnsConfig.UsePrivatePtrResolvers = types.BoolValue(dnsConfig.UsePrivatePtrResolvers)
 	stateDnsConfig.ResolveClients = types.BoolValue(dnsConfig.ResolveClients)
 	stateDnsConfig.LocalPtrUpstreams, d = types.SetValueFrom(ctx, types.StringType, dnsConfig.LocalPtrUpstreams)
@@ -1349,11 +1345,7 @@ func (r *configResource) CreateOrUpdate(ctx context.Context, plan *configCommonM
 	dnsConfig.CacheTtlMin = uint(planDnsConfig.CacheTtlMin.ValueInt64())
 	dnsConfig.CacheTtlMax = uint(planDnsConfig.CacheTtlMax.ValueInt64())
 	dnsConfig.CacheOptimistic = planDnsConfig.CacheOptimistic.ValueBool()
-	if planDnsConfig.UpstreamMode.ValueString() == "load_balance" {
-		dnsConfig.UpstreamMode = ""
-	} else {
-		dnsConfig.UpstreamMode = planDnsConfig.UpstreamMode.ValueString()
-	}
+	dnsConfig.UpstreamMode = planDnsConfig.UpstreamMode.ValueString()
 	dnsConfig.UsePrivatePtrResolvers = planDnsConfig.UsePrivatePtrResolvers.ValueBool()
 	dnsConfig.ResolveClients = planDnsConfig.ResolveClients.ValueBool()
 	if len(planDnsConfig.LocalPtrUpstreams.Elements()) > 0 {

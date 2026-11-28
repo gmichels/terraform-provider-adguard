@@ -97,6 +97,7 @@ resource "adguard_config" "test" {
 					resource.TestCheckResourceAttr("adguard_config.test", "blocked_services_pause_schedule.sun.end", "23:15"),
 					resource.TestCheckResourceAttr("adguard_config.test", "blocked_services_pause_schedule.wed.start", "11:00"),
 					resource.TestCheckResourceAttr("adguard_config.test", "blocked_services_pause_schedule.wed.end", "15:45"),
+					resource.TestCheckResourceAttr("adguard_config.test", "dns.upstream_mode", "load_balance"),
 					resource.TestCheckResourceAttr("adguard_config.test", "dns.upstream_dns.#", "2"),
 					resource.TestCheckResourceAttr("adguard_config.test", "dns.upstream_dns.1", "https://1.0.0.1/dns-query"),
 					resource.TestCheckResourceAttr("adguard_config.test", "dns.fallback_dns.#", "2"),
@@ -177,7 +178,7 @@ resource "adguard_config" "test" {
 		dnssec_enabled            = true
 		cache_enabled             = false
 		cache_size                = 8000000
-		upstream_mode             = "load_balance"
+		upstream_mode             = "parallel"
 		use_private_ptr_resolvers = false
 		resolve_clients           = false
 		disallowed_clients        = ["blocked-client", "172.16.0.0/16"]
@@ -269,7 +270,7 @@ resource "adguard_config" "test" {
 					resource.TestCheckResourceAttr("adguard_config.test", "dns.dnssec_enabled", "true"),
 					resource.TestCheckResourceAttr("adguard_config.test", "dns.cache_enabled", "false"),
 					resource.TestCheckResourceAttr("adguard_config.test", "dns.cache_size", "8000000"),
-					resource.TestCheckResourceAttr("adguard_config.test", "dns.upstream_mode", "load_balance"),
+					resource.TestCheckResourceAttr("adguard_config.test", "dns.upstream_mode", "parallel"),
 					resource.TestCheckResourceAttr("adguard_config.test", "dns.use_private_ptr_resolvers", "false"),
 					resource.TestCheckResourceAttr("adguard_config.test", "dns.resolve_clients", "false"),
 					resource.TestCheckResourceAttr("adguard_config.test", "dns.local_ptr_upstreams.#", "0"),
