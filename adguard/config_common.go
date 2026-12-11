@@ -1626,10 +1626,14 @@ func (r *configResource) CreateOrUpdate(ctx context.Context, plan *configCommonM
 	planTlsConfig.Issuer = types.StringValue(tlsConfigResponse.Issuer)
 	planTlsConfig.NotBefore = types.StringValue(tlsConfigResponse.NotBefore)
 	planTlsConfig.NotAfter = types.StringValue(tlsConfigResponse.NotAfter)
-	planTlsConfig.DnsNames, d = types.ListValueFrom(ctx, types.StringType, tlsConfig.DnsNames)
-	diags.Append(d...)
-	if diags.HasError() {
-		return
+	if len(tlsConfigResponse.DnsNames) > 0 {
+		planTlsConfig.DnsNames, d = types.ListValueFrom(ctx, types.StringType, tlsConfigResponse.DnsNames)
+		diags.Append(d...)
+		if diags.HasError() {
+			return
+		}
+	} else {
+		planTlsConfig.DnsNames = types.ListValueMust(types.StringType, []attr.Value{})
 	}
 	planTlsConfig.WarningValidation = types.StringValue(tlsConfigResponse.WarningValidation)
 
